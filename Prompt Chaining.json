@@ -1,0 +1,301 @@
+{
+  "name": "Prompt Chaining",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "form",
+        "formDescription": "form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "topic",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4e04fa2f-4d1e-427a-b25f-5ba67f96aa3d",
+      "name": "On form submission",
+      "webhookId": "d1b25596-40d7-44c1-9d90-ad2e76c89fb5"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=write an outline for a blog on  {{ $json.topic }}",
+        "options": {
+          "systemMessage": "You are an expert outline writer, generate an otline for the recieved topic"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "58ca07c7-efcc-4ccd-b799-6fefe27d8eee",
+      "name": "Outline writer"
+    },
+    {
+      "parameters": {
+        "model": "anthropic/claude-3-haiku",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        208,
+        192
+      ],
+      "id": "25d96ef5-a62c-4645-bbe5-b3e48593a2dc",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "LCHQyGyuXxhQFGQA",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=evaluate this  {{ $json.output }}",
+        "options": {
+          "systemMessage": "You are an expert outline evaluator, evealuate the recieved input, and tailor it to more eyecatching and professional style"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "e913edd3-8b67-48a2-a872-19cb562e83af",
+      "name": "Outline Evaluator"
+    },
+    {
+      "parameters": {
+        "model": "anthropic/claude-3-haiku",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        560,
+        208
+      ],
+      "id": "92ccc20a-bfd0-4dd9-88a8-e96c31856962",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "LCHQyGyuXxhQFGQA",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=generate a blog on  {{ $json.output }}",
+        "options": {
+          "systemMessage": "You are an expert blog writer, generate a blog on the recieved input. it should have well structured paragraphs, and should have engaging content. there should be no emojis."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "cfec7e0f-a275-4f4c-9ac8-13d46bdea89c",
+      "name": "Blog writer"
+    },
+    {
+      "parameters": {
+        "model": "anthropic/claude-3-haiku",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        880,
+        208
+      ],
+      "id": "035ee8f0-c2fd-48a8-b3eb-d0cdc595d1a0",
+      "name": "OpenRouter Chat Model2",
+      "credentials": {
+        "openRouterApi": {
+          "id": "LCHQyGyuXxhQFGQA",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "folderId": "1YYvuEfpoq_bI68kerH8Uq_5k_GJcSSfR",
+        "title": "automation-blog"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        0
+      ],
+      "id": "4c779047-325d-4a14-947f-3ebd0a830406",
+      "name": "Create a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "si69XVWTQxFjO0w8",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Blog writer').item.json.output }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        0
+      ],
+      "id": "eedce296-2c23-44d1-9179-facfe94a4cf2",
+      "name": "Update a document",
+      "retryOnFail": true,
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "si69XVWTQxFjO0w8",
+          "name": "Google Docs account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "topic": "automation",
+          "submittedAt": "2025-11-03T06:09:03.058-05:00",
+          "formMode": "test"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Outline writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Outline writer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outline writer": {
+      "main": [
+        [
+          {
+            "node": "Outline Evaluator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Outline Evaluator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outline Evaluator": {
+      "main": [
+        [
+          {
+            "node": "Blog writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Blog writer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Blog writer": {
+      "main": [
+        [
+          {
+            "node": "Create a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a document": {
+      "main": [
+        [
+          {
+            "node": "Update a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5b80329a-d686-4bdc-be75-8c11165b05c3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "db91a99cbd870b546253d8344fd4e071b9abfc730c348d5242d9b07cd1151339"
+  },
+  "id": "SZDE0ILApo9m3LmV",
+  "tags": []
+}
